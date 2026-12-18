@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IndusPipe Industries — Industrial Pipe Manufacturing Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              900: '#0f172a',
+            },
+            safety: {
+              500: '#f97316',
+              600: '#ea580c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+    /* Page transition animation */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-enter {
+      animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Clean Google-like search shadow */
+    .search-shadow {
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+    .search-shadow:focus-within {
+      box-shadow: 0 4px 18px rgba(37, 99, 235, 0.16);
+    }
+    .dark .search-shadow {
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Sidebar active pill */
+    .nav-item.active {
+      background-color: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+    .dark .nav-item.active {
+      background-color: rgba(37, 99, 235, 0.22);
+      color: #60a5fa;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- TOP STICKY HEADER (Google-like clean bar) -->
+  <header class="sticky top-0 z-40 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-3 sm:px-6 gap-3">
+    <!-- Left: Menu toggle + Logo -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <button id="menuToggleBtn" onclick="toggleSidebar()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition" aria-label="Toggle Menu">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-brand-900 flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+          <svg class="w-5 h-5 text-safety-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18M7 6h10v12H7z"/>
+          </svg>
+        </div>
+        <div class="hidden sm:block">
+          <div class="text-base font-extrabold tracking-tight leading-none text-slate-900 dark:text-white">Indus<span class="text-brand-600 dark:text-blue-400">Pipe</span></div>
+          <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">Industries</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Center: Google-inspired Instant Live Search Bar -->
+    <div class="relative flex-1 max-w-2xl">
+      <div class="relative flex items-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full search-shadow transition">
+        <svg class="w-5 h-5 ml-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
+        <input
+          id="globalSearchInput"
+          type="text"
+          autocomplete="off"
+          placeholder="Search pipes (HDPE, PPRC, uPVC), specs, calculator, dealers...  (Ctrl+K)"
+          class="w-full bg-transparent px-3 py-2.5 text-sm outline-none text-slate-900 dark:text-white placeholder:text-slate-400"
+          oninput="handleGlobalSearch(this.value)"
+          onfocus="handleGlobalSearch(this.value)"
+        />
+        <kbd class="hidden md:inline-flex items-center mr-3 px-2 py-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md">Ctrl K</kbd>
+      </div>
+      <!-- Instant Dropdown Results -->
+      <div id="searchResultsDropdown" class="hidden absolute left-0 right-0 mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl overflow-hidden max-h-96 overflow-y-auto z-50"></div>
+    </div>
+
+    <!-- Right: Quick RFQ + Theme Toggle -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="navigate('calculator')" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+        <svg class="w-4 h-4 text-brand-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>
+        Calculator
+      </button>
+      <button onclick="navigate('rfq')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-safety-500 hover:bg-safety-600 text-white shadow-sm transition">
+        Get Quote
+      </button>
+      <button onclick="toggleTheme()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition" title="Toggle Light/Dark Mode">
+        <svg id="themeIconSun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg id="themeIconMoon" class="w-5 h-5 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT: Sidebar + Content -->
+  <div class="flex min-h-[calc(100vh-4rem)] relative">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 lg:hidden"></div>
+
+    <!-- SIDEBAR NAVIGATION (All 20 Pages organized logically) -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 overflow-y-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0 pb-10">
+      <div class="p-3 space-y-5" id="sidebarNavContainer"></div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <main class="flex-1 min-w-0 flex flex-col">
+      <!-- Breadcrumb Bar -->
+      <div class="bg-white/70 dark:bg-slate-900/60 border-b border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="breadcrumb" class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400"></div>
+        <div class="flex items-center gap-2 text-slate-400 dark:text-slate-500">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="pageIndexBadge" class="font-medium">Page 1 of 20</span>
+        </div>
+      </div>
+
+      <!-- Dynamic Page Container -->
+      <div id="pageContainer" class="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto"></div>
+
+      <!-- Footer -->
+      <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 sm:px-8 py-6">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-slate-800 dark:text-slate-200">IndusPipe Industries</span>
+            <span>•</span>
+            <span>Sundar Industrial Estate, Lahore, Pakistan</span>
+          </div>
+          <div class="flex flex-wrap justify-center gap-4">
+            <button onclick="navigate('about')" class="hover:text-brand-600 dark:hover:text-blue-400">About</button>
+            <button onclick="navigate('certifications')" class="hover:text-brand-600 dark:hover:text-blue-400">ISO / PSQCA</button>
+            <button onclick="navigate('dealers')" class="hover:text-brand-600 dark:hover:text-blue-400">Dealers</button>
+            <button onclick="navigate('faq')" class="hover:text-brand-600 dark:hover:text-blue-400">FAQ</button>
+            <button onclick="navigate('contact')" class="hover:text-brand-600 dark:hover:text-blue-400">Contact</button>
+          </div>
+          <div>&copy; 2026 IndusPipe Industries. All rights reserved.</div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- TOAST / MESSAGE BOX (No alert()) -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-medium transition-all">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMessage">Done!</span>
+  </div>
+
+  <!-- CAREER APPLY MODAL -->
+  <div id="applyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl page-enter">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white" id="applyModalTitle">Apply for Position</h3>
+        <button onclick="closeApplyModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <form onsubmit="submitJobApplication(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Full Name</label>
+          <input type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-brand-500" placeholder="e.g. Ali Hassan">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Email / Phone</label>
+          <input type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-brand-500" placeholder="0300-1234567">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Short Note / Experience</label>
+          <textarea rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-brand-500" placeholder="Briefly describe your relevant experience..."></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition">Submit Application</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MASTER METADATA FOR ALL 20 PAGES
+    // =========================================================================
+    const PAGES = [
+      { id: 'home', num: 1, title: 'Home', category: 'Main', keywords: 'home start overview induspipe factory pakistan' },
+      { id: 'about', num: 2, title: 'About Us', category: 'Main', keywords: 'story mission vision timeline sundar lahore' },
+
+      { id: 'products', num: 3, title: 'Products Overview', category: 'Catalog', keywords: 'catalog filter all pipes materials' },
+      { id: 'pvc', num: 4, title: 'PVC Pipes', category: 'Catalog', keywords: 'pvc conduit pressure water schedule 40 80' },
+      { id: 'upvc', num: 5, title: 'uPVC Pipes', category: 'Catalog', keywords: 'upvc sewerage drainage soil waste chemical' },
+      { id: 'hdpe', num: 6, title: 'HDPE Pipes', category: 'Catalog', keywords: 'hdpe polyethylene coil fusion welding gas water' },
+      { id: 'pprc', num: 7, title: 'PPRC Pipes', category: 'Catalog', keywords: 'pprc hot cold water plumbing pn20 pn25 green' },
+      { id: 'steel', num: 8, title: 'Steel / GI Pipes', category: 'Catalog', keywords: 'steel gi galvanized iron structural heavy duty' },
+      { id: 'fittings', num: 9, title: 'Fittings & Accessories', category: 'Catalog', keywords: 'elbows tees reducers valves couplers flanges' },
+
+      { id: 'calculator', num: 10, title: 'Size & Weight Calculator', category: 'Engineering', keywords: 'calculator weight quote estimate diameter length' },
+      { id: 'lab', num: 11, title: 'Quality & Testing Lab', category: 'Engineering', keywords: 'quality testing hydrostatic impact lab iso' },
+      { id: 'process', num: 12, title: 'Manufacturing Process', category: 'Engineering', keywords: 'extrusion cooling resin timeline factory process' },
+      { id: 'certifications', num: 13, title: 'Certifications & Standards', category: 'Engineering', keywords: 'iso 9001 14001 psqca certificates download' },
+
+      { id: 'projects', num: 14, title: 'Projects & Case Studies', category: 'Market', keywords: 'projects municipal agriculture high rise industrial' },
+      { id: 'industries', num: 15, title: 'Industries Served', category: 'Market', keywords: 'construction agriculture oil gas telecom sewerage' },
+      { id: 'dealers', num: 16, title: 'Dealer Network', category: 'Market', keywords: 'dealers distributors lahore karachi islamabad faisalabad multan peshawar' },
+
+      { id: 'rfq', num: 17, title: 'Request a Quote (RFQ)', category: 'Company', keywords: 'rfq bulk order quote price inquiry' },
+      { id: 'careers', num: 18, title: 'Careers', category: 'Company', keywords: 'jobs hiring engineer operator apply' },
+      { id: 'faq', num: 19, title: 'FAQ & Tech Support', category: 'Company', keywords: 'faq questions help warranty installation' },
+      { id: 'contact', num: 20, title: 'Contact Us', category: 'Company', keywords: 'contact address phone email hours map' },
+    ];
+
+    // Products data used in Products Overview & Search
+    const PRODUCT_CATALOG = [
+      { id: 'pvc', name: 'PVC Pressure Pipes', material: 'PVC', range: '1/2" – 12"', rating: 'PN6 – PN16', desc: 'Lightweight, corrosion-free pipes ideal for potable water supply and electrical conduits.' },
+      { id: 'upvc', name: 'uPVC Sewerage Pipes', material: 'uPVC', range: '2" – 24"', rating: 'SN4 / SN8', desc: 'High-ring-stiffness unplasticized PVC for underground sewerage and rainwater drainage.' },
+      { id: 'hdpe', name: 'HDPE Water & Gas Pipes', material: 'HDPE', range: '20mm – 630mm', rating: 'PE80 / PE100', desc: 'Flexible coils and straight lengths with butt-fusion jointing for zero-leak supply lines.' },
+      { id: 'pprc', name: 'PPRC Hot & Cold Pipes', material: 'PPRC', range: '20mm – 110mm', rating: 'PN20 / PN25', desc: 'Heat-fusion polypropylene pipes built for pressurized hot and cold domestic plumbing.' },
+      { id: 'steel', name: 'Galvanized (GI) Steel Pipes', material: 'Steel/GI', range: '1/2" – 10"', rating: 'Medium / Heavy', desc: 'Zinc-coated structural steel piping for firefighting, industrial plants, and scaffolding.' },
+      { id: 'fittings', name: 'Industrial Fittings Kit', material: 'All', range: '1/2" – 24"', rating: 'ISO Certified', desc: 'Full range of elbows, tees, reducers, ball valves, couplers, and flanges.' },
+    ];
+
+    const DEALERS = [
+      { city: 'Lahore', name: 'Ravi Pipe Traders', area: 'Brandreth Road, Lahore', phone: '042-37651120', type: 'Authorized Super Dealer' },
+      { city: 'Lahore', name: 'Punjab Building Supply', area: 'Township Industrial Area', phone: '042-35119980', type: 'Project Distributor' },
+      { city: 'Karachi', name: 'Sindh Flow Solutions', area: 'Marriot Road, Karachi', phone: '021-32448810', type: 'Regional Hub' },
+      { city: 'Karachi', name: 'Coastal Infra Supplies', area: 'SITE Area, Karachi', phone: '021-32571234', type: 'Industrial Dealer' },
+      { city: 'Islamabad', name: 'Capital Piping Mart', area: 'I-9/3 Industrial Area', phone: '051-4432211', type: 'Authorized Dealer' },
+      { city: 'Faisalabad', name: 'Lyallpur Hardware Co.', area: 'Rail Bazaar, Faisalabad', phone: '041-2647788', type: 'Wholesale Stockist' },
+      { city: 'Multan', name: 'Chenab Agro & Pipes', area: 'Vehari Road, Multan', phone: '061-6523344', type: 'Agriculture Specialist' },
+      { city: 'Peshawar', name: 'Khyber Indus Pipes', area: 'Ring Road, Peshawar', phone: '091-2245566', type: 'Authorized Distributor' },
+    ];
+
+    const FAQS = [
+      { q: 'Are IndusPipe products PSQCA and ISO certified?', a: 'Yes, our Lahore manufacturing plant operates under ISO 9001:2015, ISO 14001:2015, and PSQCA certified testing protocols for every batch.' },
+      { q: 'What is the standard length of PVC, uPVC, and PPRC pipes?', a: 'Standard straight lengths are 4 meters for PPRC, 10 ft / 13 ft (3m / 4m) or 20 ft (6m) for PVC/uPVC, and up to 100m coils for smaller diameter HDPE pipes.' },
+      { q: 'Can you supply custom lengths for large municipal projects?', a: 'Absolutely. For bulk orders above 500 lengths, our extrusion lines can produce custom lengths and custom brand marking.' },
+      { q: 'Which pipe is best for underground sewerage?', a: 'uPVC SN4 or SN8 pipes are engineered specifically for underground sewerage due to their high ring stiffness and resistance to soil chemicals.' },
+      { q: 'What warranty do you offer on PPRC hot & cold plumbing pipes?', a: 'We offer a 50-year design life and a 25-year manufacturing defect warranty when installed with standard heat-fusion procedures.' },
+      { q: 'Do you deliver outside Lahore?', a: 'Yes, we dispatch nationwide across Pakistan including Karachi, Islamabad, Faisalabad, Multan, Peshawar, and Quetta via our dedicated logistics fleet.' },
+    ];
+
+    let currentPageId = 'home';
+
+    // =========================================================================
+    // 2. THEME & SIDEBAR & TOAST HELPERS
+    // =========================================================================
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      localStorage.setItem('induspipe_theme', html.classList.contains('dark') ? 'dark' : 'light');
+    }
+
+    function toggleSidebar(force) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      const isOpen = !sidebar.classList.contains('-translate-x-full');
+      const shouldOpen = force !== undefined ? force : !isOpen;
+      if (shouldOpen) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    // =========================================================================
+    // 3. SIDEBAR RENDER & NAVIGATION
+    // =========================================================================
+    function renderSidebar() {
+      const groups = {};
+      PAGES.forEach(p => {
+        if (!groups[p.category]) groups[p.category] = [];
+        groups[p.category].push(p);
+      });
+      const html = Object.entries(groups).map(([cat, items]) => `
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">${cat}</div>
+          <div class="space-y-0.5">
+            ${items.map(p => `
+              <button
+                onclick="navigate('${p.id}')"
+                data-nav="${p.id}"
+                class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left"
+              >
+                <span class="truncate">${p.title}</span>
+                <span class="text-[10px] opacity-60 ml-2">${p.num}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('sidebarNavContainer').innerHTML = html;
+    }
+
+    function navigate(pageId) {
+      const page = PAGES.find(p => p.id === pageId) || PAGES[0];
+      currentPageId = page.id;
+
+      // Update active sidebar link
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.nav === page.id);
+      });
+
+      // Update breadcrumb & badge
+      document.getElementById('breadcrumb').innerHTML = `
+        <button onclick="navigate('home')" class="hover:text-brand-600 dark:hover:text-blue-400 font-medium">Home</button>
+        <span>/</span>
+        <span>${page.category}</span>
+        <span>/</span>
+        <span class="text-slate-900 dark:text-white font-semibold">${page.title}</span>
+      `;
+      document.getElementById('pageIndexBadge').textContent = `Page ${page.num} of 20`;
+
+      // Render page HTML
+      const container = document.getElementById('pageContainer');
+      container.innerHTML = `<div class="page-enter">${getPageContent(page.id)}</div>`;
+
+      // Run page-specific initializers
+      if (page.id === 'calculator') calculatePipe();
+      if (page.id === 'products') filterProducts('All');
+      if (page.id === 'dealers') filterDealers('All');
+
+      // Close mobile sidebar & search dropdown
+      if (window.innerWidth < 1024) toggleSidebar(false);
+      document.getElementById('searchResultsDropdown').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 4. GOOGLE-LIKE INSTANT GLOBAL SEARCH
+    // =========================================================================
+    function handleGlobalSearch(query) {
+      const dropdown = document.getElementById('searchResultsDropdown');
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      const matchedPages = PAGES.filter(p =>
+        p.title.toLowerCase().includes(q) ||
+        p.keywords.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q)
+      ).slice(0, 6);
+
+      const matchedFaqs = FAQS.filter(f =>
+        f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q)
+      ).slice(0, 2);
+
+      let html = '';
+      if (matchedPages.length === 0 && matchedFaqs.length === 0) {
+        html = `<div class="p-4 text-sm text-slate-500 text-center">No results found for "<strong>${q}</strong>". Try searching HDPE, PPRC, Calculator, or Lahore.</div>`;
+      } else {
+        if (matchedPages.length) {
+          html += `<div class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pages & Products</div>`;
+          html += matchedPages.map(p => `
+            <button onclick="navigate('${p.id}')" class="w-full px-4 py-2.5 flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">
+              <div>
+                <div class="text-sm font-semibold text-slate-900 dark:text-white">${p.title}</div>
+                <div class="text-xs text-slate-500">${p.category} • Page #${p.num}</div>
+              </div>
+              <span class="text-xs text-brand-600 dark:text-blue-400 font-semibold">Open →</span>
+            </button>
+          `).join('');
+        }
+        if (matchedFaqs.length) {
+          html += `<div class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-t border-slate-100 dark:border-slate-800">Technical Support</div>`;
+          html += matchedFaqs.map(f => `
+            <button onclick="navigate('faq')" class="w-full px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">
+              <div class="text-xs font-semibold text-slate-800 dark:text-slate-200">${f.q}</div>
+              <div class="text-[11px] text-slate-500 truncate">${f.a}</div>
+            </button>
+          `).join('');
+        }
+      }
+      dropdown.innerHTML = html;
+      dropdown.classList.remove('hidden');
+    }
+
+    // Close search dropdown when clicking outside & Ctrl+K shortcut
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#globalSearchInput') && !e.target.closest('#searchResultsDropdown')) {
+        document.getElementById('searchResultsDropdown').classList.add('hidden');
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        document.getElementById('globalSearchInput').focus();
+      }
+    });
+
+    // =========================================================================
+    // 5. INTERACTIVE COMPONENT HELPERS
+    // =========================================================================
+    function filterProducts(mat) {
+      const grid = document.getElementById('productsGrid');
+      if (!grid) return;
+      document.querySelectorAll('.prod-filter-btn').forEach(b => {
+        const active = b.dataset.mat === mat;
+        b.className = active
+          ? 'prod-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white shadow-sm transition'
+          : 'prod-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition';
+      });
+      const list = mat === 'All' ? PRODUCT_CATALOG : PRODUCT_CATALOG.filter(p => p.material === mat);
+      grid.innerHTML = list.map(p => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 hover:border-brand-500/50 hover:shadow-lg transition flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-blue-300">${p.material}</span>
+            <span class="text-xs font-mono text-slate-500">${p.rating}</span>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">${p.name}</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 flex-1">${p.desc}</p>
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+            <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Sizes: ${p.range}</span>
+            <button onclick="navigate('${p.id}')" class="text-xs font-bold text-brand-600 dark:text-blue-400 hover:underline">View Specs →</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function calculatePipe() {
+      const mat = document.getElementById('calcMaterial')?.value || 'HDPE';
+      const dia = parseFloat(document.getElementById('calcDia')?.value || 110);
+      const len = parseFloat(document.getElementById('calcLen')?.value || 6);
+      const qty = parseInt(document.getElementById('calcQty')?.value || 100);
+
+      // Approximate industrial kg/m factors by material & diameter
+      const baseFactor = { PVC: 0.0048, uPVC: 0.0056, HDPE: 0.0039, PPRC: 0.0052, Steel: 0.024 }[mat];
+      const pricePerKg = { PVC: 480, uPVC: 510, HDPE: 560, PPRC: 690, Steel: 340 }[mat];
+
+      const kgPerMeter = +(baseFactor * dia * 1.15).toFixed(2);
+      const totalMeters = +(len * qty).toFixed(1);
+      const totalWeight = +(kgPerMeter * totalMeters).toFixed(1);
+      const estCost = Math.round(totalWeight * pricePerKg);
+
+      document.getElementById('resKgM').textContent = `${kgPerMeter} kg/m`;
+      document.getElementById('resTotalLen').textContent = `${totalMeters.toLocaleString()} m`;
+      document.getElementById('resWeight').textContent = `${totalWeight.toLocaleString()} kg`;
+      document.getElementById('resCost').textContent = `PKR ${estCost.toLocaleString()}`;
+    }
+
+    function filterDealers(city) {
+      const grid = document.getElementById('dealersGrid');
+      if (!grid) return;
+      document.querySelectorAll('.dealer-btn').forEach(b => {
+        const active = b.dataset.city === city;
+        b.className = active
+          ? 'dealer-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white transition'
+          : 'dealer-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition';
+      });
+      const list = city === 'All' ? DEALERS : DEALERS.filter(d => d.city === city);
+      grid.innerHTML = list.map(d => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+          <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 mb-2">${d.city}</span>
+          <h3 class="font-bold text-slate-900 dark:text-white">${d.name}</h3>
+          <p class="text-xs text-slate-500 mt-1">${d.area}</p>
+          <p class="text-xs font-semibold text-brand-600 dark:text-blue-400 mt-2">${d.type}</p>
+          <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-mono text-slate-600 dark:text-slate-300">☎ ${d.phone}</div>
+        </div>
+      `).join('');
+    }
+
+    function submitRFQ(e) {
+      e.preventDefault();
+      const name = document.getElementById('rfqName').value;
+      const mat = document.getElementById('rfqMat').value;
+      const qty = document.getElementById('rfqQty').value;
+      const summary = document.getElementById('rfqSummary');
+      summary.innerHTML = `
+        <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
+          <div class="text-sm font-bold text-emerald-800 dark:text-emerald-300 mb-1">RFQ Submitted Successfully!</div>
+          <p class="text-xs text-emerald-700 dark:text-emerald-400">Thank you <strong>${name}</strong>. Reference #<strong>IP-${Math.floor(10000+Math.random()*90000)}</strong> for <strong>${qty}</strong> units of <strong>${mat}</strong> has been logged. Our sales team will respond within 4 business hours.</p>
+        </div>
+      `;
+      showToast('Quote request submitted!');
+    }
+
+    function openApplyModal(role) {
+      document.getElementById('applyModalTitle').textContent = `Apply: ${role}`;
+      document.getElementById('applyModal').classList.remove('hidden');
+    }
+    function closeApplyModal() {
+      document.getElementById('applyModal').classList.add('hidden');
+    }
+    function submitJobApplication(e) {
+      e.preventDefault();
+      closeApplyModal();
+      showToast('Application sent to HR at IndusPipe!');
+    }
+
+    function filterFaqList(query) {
+      const q = query.trim().toLowerCase();
+      document.querySelectorAll('.faq-item').forEach(el => {
+        el.classList.toggle('hidden', q && !el.textContent.toLowerCase().includes(q));
+      });
+    }
+
+    function toggleAccordion(btn) {
+      const body = btn.nextElementSibling;
+      body.classList.toggle('hidden');
+      btn.querySelector('.acc-icon').textContent = body.classList.contains('hidden') ? '+' : '−';
+    }
+
+    // =========================================================================
+    // 6. ALL 20 PAGE TEMPLATES
+    // =========================================================================
+    function getPageContent(id) {
+      const specTable = (rows) => `
+        <div class="overflow-x-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="px-4 py-3 font-semibold">Nominal Size</th>
+                <th class="px-4 py-3 font-semibold">Outer Dia (mm)</th>
+                <th class="px-4 py-3 font-semibold">Wall Thickness</th>
+                <th class="px-4 py-3 font-semibold">Pressure Rating</th>
+                <th class="px-4 py-3 font-semibold">Standard Length</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+              ${rows.map(r => `
+                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                  <td class="px-4 py-3 font-semibold text-slate-900 dark:text-white">${r[0]}</td>
+                  <td class="px-4 py-3 font-mono">${r[1]}</td>
+                  <td class="px-4 py-3">${r[2]}</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-blue-300">${r[3]}</span></td>
+                  <td class="px-4 py-3">${r[4]}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      switch (id) {
+        // 1. HOME
+        case 'home':
+          return `
+            <div class="space-y-8">
+              <!-- Hero -->
+              <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-brand-900 to-brand-700 text-white p-8 sm:p-12 shadow-xl">
+                <div class="max-w-2xl space-y-5 relative z-10">
+                  <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-amber-300">
+                    ISO 9001:2015 &amp; PSQCA Certified Factory — Lahore
+                  </span>
+                  <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                    Engineering Pakistan's <span class="text-safety-500">Flow Infrastructure</span>
+                  </h1>
+                  <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                    Precision-manufactured PVC, uPVC, HDPE, PPRC, and Galvanized Steel piping systems built for municipal water, agriculture, gas, and industrial plants.
+                  </p>
+                  <div class="flex flex-wrap gap-3 pt-2">
+                    <button onclick="navigate('products')" class="px-5 py-2.5 rounded-xl bg-safety-500 hover:bg-safety-600 text-white font-bold text-sm transition shadow-lg">Explore Catalog</button>
+                    <button onclick="navigate('calculator')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition">Weight &amp; Cost Calculator</button>
+                    <button onclick="navigate('rfq')" class="px-5 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-semibold text-sm transition">Bulk Quote (RFQ)</button>
+                  </div>
+                </div>
+                <div class="hidden md:block absolute -right-10 -bottom-10 w-80 h-80 rounded-full border-[28px] border-white/10"></div>
+                <div class="hidden md:block absolute right-12 top-8 w-28 h-28 rounded-full border-[14px] border-safety-500/30"></div>
+              </section>
+
+              <!-- Stats -->
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                ${[
+                  ['25+', 'Years of Manufacturing'],
+                  ['45,000 MT', 'Annual Extrusion Capacity'],
+                  ['120+', 'Authorized Dealers Nationwide'],
+                  ['50 Yr', 'PPRC & HDPE Design Life'],
+                ].map(([val, lbl]) => `
+                  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-brand-600 dark:text-blue-400">${val}</div>
+                    <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">${lbl}</div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Featured Pipe Categories -->
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <h2 class="text-xl font-bold text-slate-900 dark:text-white">Core Product Lines</h2>
+                  <button onclick="navigate('products')" class="text-xs font-bold text-brand-600 dark:text-blue-400 hover:underline">View all 20 pages →</button>
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  ${PRODUCT_CATALOG.map(p => `
+                    <button onclick="navigate('${p.id}')" class="text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 hover:border-brand-500 hover:shadow-md transition group">
+                      <div class="text-xs font-bold text-safety-500 mb-1">${p.material} • ${p.rating}</div>
+                      <div class="text-base font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-blue-400">${p.name}</div>
+                      <div class="text-xs text-slate-500 mt-1.5 line-clamp-2">${p.desc}</div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+
+        // 2. ABOUT US
+        case 'about':
+          return `
+            <div class="space-y-8">
+              <div>
+                <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">About IndusPipe Industries</h1>
+                <p class="text-slate-500 dark:text-slate-400 mt-2 max-w-3xl">Founded in 2001 at Sundar Industrial Estate, Lahore, IndusPipe Industries is one of Pakistan's most trusted manufacturers of polymer and galvanized steel piping systems.</p>
+              </div>
+              <div class="grid md:grid-cols-2 gap-5">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+                  <h3 class="text-lg font-bold text-brand-600 dark:text-blue-400 mb-2">Our Mission</h3>
+                  <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">To deliver leak-proof, globally certified piping solutions that power clean water access, sustainable agriculture, and resilient urban infrastructure across Pakistan.</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+                  <h3 class="text-lg font-bold text-safety-500 mb-2">Our Vision</h3>
+                  <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">To become the regional benchmark for automated extrusion technology, zero-waste manufacturing, and customer-first engineering support.</p>
+                </div>
+              </div>
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+                <h3 class="text-lg font-bold mb-4">Company Timeline</h3>
+                <div class="space-y-4 border-l-2 border-brand-500 pl-5">
+                  ${[
+                    ['2001', 'Plant Inauguration', 'Started first PVC pipe extrusion line in Lahore with 2,500 MT annual output.'],
+                    ['2009', 'PPRC & uPVC Expansion', 'Launched German-grade heat-fusion PPRC and heavy-duty SN8 sewerage pipes.'],
+                    ['2016', 'HDPE & Gas Division', 'Commissioned high-diameter PE100 extrusion up to 630mm for municipal projects.'],
+                    ['2024', 'Automation & Solarization', 'Achieved 45,000 MT capacity powered partially by a 2.5 MW rooftop solar plant.'],
+                  ].map(([yr, t, d]) => `
+                    <div>
+                      <span class="text-xs font-extrabold text-brand-600 dark:text-blue-400">${yr}</span>
+                      <div class="font-bold text-slate-900 dark:text-white text-sm">${t}</div>
+                      <p class="text-xs text-slate-500 dark:text-slate-400">${d}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+
+        // 3. PRODUCTS OVERVIEW
+        case 'products':
+          return `
+            <div class="space-y-6">
+              <div>
+                <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Products Catalog</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Filter our complete industrial piping portfolio by material.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${['All', 'PVC', 'uPVC', 'HDPE', 'PPRC', 'Steel/GI'].map(m => `
+                  <button data-mat="${m}" onclick="filterProducts('${m}')" class="prod-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold">${m}</button>
+                `).join('')}
+              </div>
+              <div id="productsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+          `;
+
+        // 4. PVC PIPES
+        case 'pvc':
+          return `
+            <div class="space-y-6">
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-blue-400">Catalog • Polymer Series</span>
+                  <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">PVC Pressure &amp; Conduit Pipes</h1>
+                </div>
+                <button onclick="navigate('rfq')" class="px-4 py-2 rounded-xl bg-safety-500 text-white text-xs font-bold">Request PVC Quote</button>
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-300">Engineered with virgin resin stabilizers for high tensile strength, electrical insulation, and smooth inner bores that prevent scaling.</p>
+              ${specTable([
+                ['1/2"', '20 mm', '1.5 mm', 'PN10', '10 ft / 13 ft'],
+                ['1"', '32 mm', '2.0 mm', 'PN12.5', '10 ft / 13 ft'],
+                ['2"', '63 mm', '3.0 mm', 'PN10', '20 ft (6m)'],
+                ['4"', '110 mm', '4.2 mm', 'PN8', '20 ft (6m)'],
+                ['6"', '160 mm', '6.2 mm', 'PN8', '20 ft (6m)'],
+              ])}
+            </div>
+          `;
+
+        // 5. uPVC PIPES
+        case 'upvc':
+          return `
+            <div class="space-y-6">
+              <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">uPVC Sewerage &amp; Drainage Pipes</h1>
+              <p class="text-sm text-slate-600 dark:text-slate-300">Unplasticized PVC pipes with exceptional ring stiffness (SN4 &amp; SN8), chemical resistance, and rubber-ring push-fit joints for underground drainage.</p>
+              ${specTable([
+                ['3"', '90 mm', '2.2 mm', 'SN4', '4m / 6m'],
+                ['4"', '110 mm', '3.2 mm', 'SN4 / SN8', '4m / 6m'],
+                ['6"', '160 mm', '4.7 mm', 'SN4 / SN8', '4m / 6m'],
+                ['8"', '200 mm', '5.9 mm', 'SN8', '6m'],
+                ['12"', '315 mm', '9.2 mm', 'SN8', '6m'],
+              ])}
+            </div>
+          `;
+
+        // 6. HDPE PIPES
+        case 'hdpe':
+          return `
+            <div class="space-y-6">
+              <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">HDPE Water &amp; Gas Pipes (PE80 / PE100)</h1>
+              <p class="text-sm text-slate-600 dark:text-slate-300">UV-stabilized carbon-black High-Density Polyethylene coils and straight lengths joined via butt-fusion or electrofusion welding for zero leakage.</p>
+              ${specTable([
+                ['25 mm', '25 mm', '2.3 mm', 'PN12.5', '100m Coil'],
+                ['50 mm', '50 mm', '3.7 mm', 'PN10', '100m Coil'],
+                ['110 mm', '110 mm', '6.6 mm', 'PN10 (SDR17)', '12m Straight'],
+                ['200 mm', '200 mm', '11.9 mm', 'PN10 (SDR17)', '12m Straight'],
+                ['400 mm', '400 mm', '23.7 mm', 'PN10 (PE100)', '12m Straight'],
+              ])}
+            </div>
+          `;
+
+        // 7. PPRC PIPES
+        case 'pprc':
+          return `
+            <div class="space-y-6">
+              <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">PPRC Hot &amp; Cold Water Pipes</h1>
+              <p class="text-sm text-slate-600 dark:text-slate-300">Food-grade Polypropylene Random Copolymer designed for pressurized domestic hot and cold water supply up to 95°C.</p>
+              ${specTable([
+                ['20 mm', '20 mm', '3.4 mm', 'PN20', '4m Length'],
+                ['25 mm', '25 mm', '4.2 mm', 'PN20', '4m Length'],
+                ['32 mm', '32 mm', '5.4 mm', 'PN20', '4m Length'],
+                ['50 mm', '50 mm', '8.3 mm', 'PN20 / PN25', '4m Length'],
+                ['90 mm', '90 mm', '15.0 mm', 'PN20 / PN25', '4m Length'],
+              ])}
+            </div>
+          `;
+
+        // 8. STEEL / GI PIPES
+        case 'steel':
+          return `
+            <div class="space-y-6">
+              <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Steel &amp; Galvanized Iron (GI) Pipes</h1>
+              <p class="text-sm text-slate-600 dark:text-slate-300">Hot-dip zinc galvanized structural and pressure pipes suitable for firefighting networks, steam/air lines, and industrial construction.</p>
+              ${specTable([
+                ['1/2"', '21.3 mm', '2.6 mm', 'Medium Class', '20 ft'],
+                ['1"', '33.7 mm', '3.2 mm', 'Medium Class', '20 ft'],
+                ['2"', '60.3 mm', '3.6 mm', 'Heavy Class', '20 ft'],
+                ['4"', '114.3 mm', '4.5 mm', 'Heavy Class', '20 ft'],
+                ['6"', '165.1 mm', '5.0 mm', 'Schedule 40', '20 ft'],
+              ])}
+            </div>
+          `;
+
+        // 9. FITTINGS
+        case 'fittings':
+          return `
+            <div class="space-y-6">
+              <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Fittings &amp; Accessories</h1>
+              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${[
+                  ['90° & 45° Elbows', 'Precision molded bends in PVC, uPVC, PPRC, and HDPE.'],
+                  ['Equal & Reducing Tees', 'Seamless branch connections for supply & drainage headers.'],
+                  ['Sockets & Couplers', 'Heavy-duty straight joints and electrofusion couplers.'],
+                  ['Reducers & Bushings', 'Smooth transitions between varying nominal diameters.'],
+                  ['Ball & Gate Valves', 'Quarter-turn industrial flow isolation valves.'],
+                  ['Flanges & End Caps', 'High-pressure bolted flange assemblies and test plugs.'],
+                ].map(([t, d]) => `
+                  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+                    <h3 class="font-bold text-slate-900 dark:text-white mb-1">${t}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">${d}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+
+        // 10. CALCULATOR
+        case 'calculator':
+          return `
+            <div class="space-y-6">
+              <div>
+                <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Pipe Size &amp; Weight Calculator</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Instant engineering estimate for weight, total meterage, and rough material cost (PKR).</p>
+              </div>
+              <div class="grid lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+                  <div>
+                    <label class="block text-xs font-bold mb-1.5">Pipe Material</label>
+                    <select id="calcMaterial" onchange="calculatePipe()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                      <option value="PVC">PVC Pressure</option>
+                      <option value="uPVC">uPVC Sewerage</option>
+                      <option value="HDPE" selected>HDPE (PE100)</option>
+                      <option value="PPRC">PPRC Hot/Cold</option>
+                      <option value="Steel">Steel / GI</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold mb-1.5">Outer Diameter (mm)</label>
+                    <select id="calcDia" onchange="calculatePipe()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                      <option value="25">25 mm</option>
+                      <option value="50">50 mm</option>
+                      <option value="63">63 mm</option>
+                      <option value="110" selected>110 mm (4")</option>
+                      <option value="160">160 mm (6")</option>
+                      <option value="200">200 mm (8")</option>
+                      <option value="315">315 mm (12")</option>
+                    </select>
+                  </div>
+                  <div class="grid grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-bold mb-1.5">Length per Pipe (m)</label>
+                      <input id="calcLen" type="number" min="1" max="100" value="6" oninput="calculatePipe()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold mb-1.5">Quantity (Pipes)</label>
+                      <input id="calcQty" type="number" min="1" value="100" oninput="calculatePipe()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                    </div>
+                  </div>
+                </div>
+                <div class="bg-gradient-to-br from-brand-700 to-slate-900 text-white rounded-2xl p-6 flex flex-col justify-between shadow-lg">
+                  <div class="space-y-4">
+                    <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Instant Estimate</div>
+                    <div class="grid grid-cols-2 gap-4">
+                      <div class="bg-white/10 rounded-xl p-4">
+                        <div class="text-[11px] text-slate-300">Weight / Meter</div>
+                        <div id="resKgM" class="text-xl font-extrabold mt-0.5">—</div>
+                      </div>
+                      <div class="bg-white/10 rounded-xl p-4">
+                        <div class="text-[11px] text-slate-300">Total Length</div>
+                        <div id="resTotalLen" class="text-xl font-extrabold mt-0.5">—</div>
+                      </div>
+                      <div class="bg-white/10 rounded-xl p-4">
+                        <div class="text-[11px] text-slate-300">Total Weight</div>
+                        <div id="resWeight" class="text-xl font-extrabold mt-0.5">—</div>
+                      </div>
+                      <div class="bg-safety-500/25 border border-safety-500/40 rounded-xl p-4">
+                        <div class="text-[11px] text-amber-200">Rough Estimate</div>
+                        <div id="resCost" class="text-xl font-extrabold text-amber-300 mt-0.5">—</div>
+                      </div>
+                    </div>
+                  </div>
+                  <button onclick="navigate('rfq')" class="mt-6 w-full py-2.5 rounded-xl bg-safety-500 hover:bg-safety-600 font-bold text-sm transition">Convert to Official RFQ →</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+        // 11. QUALITY LAB
+        case 'lab':
+          return `
+            <div class="space-y-6">
+              <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Quality &amp; Testing Laboratory</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Every production lot passes automated in-house testing before dispatch.</p>
+              <div class="grid sm:grid-cols-2 gap-5">
+                ${[
+                  ['Hydrostatic Pressure Test', 'Pipes are pressurized up to 4.2x working pressure in temperature-controlled water baths for 1,000+ hours.'],
+                  ['Charpy / Drop Impact Test', 'Simulates rough site handling and cold-weather impact resistance according to EN/ISO standards.'],
+                  ['Melt Flow Index (MFI)', 'Verifies raw virgin resin molecular consistency for zero-brittleness extrusion.'],
+                  ['Ring Stiffness Test (uPVC)', 'Measures crushing load resistance for underground sewerage applications (SN4/SN8).'],
+                ].map(([t, d]) => `
+                  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+                    <div class="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-900/40 text-brand-600 dark:text-blue-400 flex items-center justify-center font-bold mb-3">✓</div>
+                    <h3 class="font-bold text-slate-900 dark:text-white mb-1">${t}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${d}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+
+        // 12. MANUFACTURING PROCESS
+        case 'process':
+          return `
+            <div class="space-y-6">
+              <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Manufacturing Process</h1>
+              <div class="space-y-4">
+                ${[
+                  ['01', 'Raw Material Blending', 'Virgin PVC/HDPE/PPRC resin is gravimetrically mixed with UV and heat stabilizers.'],
+                  ['02', 'High-Speed Extrusion', 'Twin-screw automated extruders melt and shape material through precision dies.'],
+                  ['03', 'Vacuum Calibration & Cooling', 'Spray cooling tanks lock exact outer diameter and wall thickness tolerances.'],
+                  ['04', 'Laser Marking & Cutting', 'Online inkjet printers stamp batch codes, pressure class, and PSQCA marks.'],
+                  ['05', 'Lab Inspection & Dispatch', 'Sampled lots undergo hydrostatic testing before stacking and nationwide shipping.'],
+                ].map(([num, title, desc]) => `
+                  <div class="flex gap-4 items-start bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+                    <div class="w-11 h-11 rounded-xl bg-brand-600 text-white font-extrabold flex items-center justify-center shrink-0">${num}</div>
+                    <div>
+                      <h3 class="font-bold text-slate-900 dark:text-white">${title}</h3>
+                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${desc}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+
+        // 13. CERTIFICATIONS
+        case 'certifications':
+          return `
+            <div class="space-y-6">
+              <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Certifications &amp; Standards</h1>
+              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${[
+                  ['ISO 9001:2015', 'Quality Management System'],
+                  ['ISO 14001:2015', 'Environmental Management'],
+                  ['PSQCA Certified', 'Pakistan Standards Compliance'],
+                  ['DIN 8077 / 8078', 'PPRC Pipe Dimensions & Specs'],
+                  ['ISO 4427', 'PE100 Water Supply Systems'],
+                  ['EN 1401', 'uPVC Underground Drainage'],
+                ].map(([title, sub]) => `
+                  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                      <div class="text-lg font-extrabold text-brand-600 dark:text-blue-400">${title}</div>
+                      <div class="text-xs text-slate-500 mt-1">${sub}</div>
+                    </div>
+                    <button onclick="showToast('${title} datasheet downloaded!')" class="mt-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold transition">Download Spec PDF</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+
+        // 14. PROJECTS
+        case 'projects':
+          return `
+            <div class="space-y-6">
+              <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Projects &amp; Case Studies</h1>
+              <div class="grid md:grid-cols-2 gap-5">
+                ${[
+                  ['Lahore Ring Road Drainage', 'uPVC SN8 • 18 km', 'Supplied heavy-duty sewerage mains for multi-interchange stormwater management.'],
+                  ['Thal Drip Irrigation Scheme', 'HDPE Coils • 42 km', 'High-pressure PE100 supply network serving 3,500 acres of farmland.'],
+                  ['Margalla Heights Towers', 'PPRC PN20 • 24 Floors', 'Complete hot and cold domestic plumbing system for 220 residential apartments.'],
+                  ['Port Qasim Industrial Park', 'GI Steel • 6 km', 'Firefighting hydrant ring-main and compressed air utility piping.'],
+                ].map(([t, meta, d]) => `
+                  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+                    <span class="text-xs font-bold text-safety-500">${meta}</span>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-1">${t}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">${d}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+
+        // 15. INDUSTRIES
+        case 'industries':
+          return `
+            <div class="space-y-6">
+              <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Industries Served</h1>
+              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${[
+                  ['Construction & Real Estate', 'PPRC, PVC & uPVC solutions for residential and commercial towers.'],
+                  ['Agriculture & Irrigation', 'Durable HDPE and PVC pipes built for solar tube-wells and drip systems.'],
+                  ['Oil, Gas & Utilities', 'Certified PE100 gas distribution and galvanized steel industrial lines.'],
+                  ['Telecom & Cable Conduit', 'High-strength PVC/HDPE ducts protecting underground fiber optics.'],
+                  ['Municipal Sewerage', 'SN4/SN8 ring-stiffness uPVC engineered for city-scale drainage.'],
+                  ['Textile & Manufacturing', 'Chemical-resistant process piping and firefighting networks.'],
+                ].map(([t, d]) => `
+                  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+                    <h3 class="font-bold text-slate-900 dark:text-white">${t}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">${d}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+
+        // 16. DEALERS
+        case 'dealers':
+          return `
+            <div class="space-y-6">
+              <div>
+                <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Dealer &amp; Distributor Network</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Filter authorized IndusPipe dealers across major cities in Pakistan.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${['All', 'Lahore', 'Karachi', 'Islamabad', 'Faisalabad', 'Multan', 'Peshawar'].map(c => `
+                  <button data-city="${c}" onclick="filterDealers('${c}')" class="dealer-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">${c}</button>
+                `).join('')}
+              </div>
+              <div id="dealersGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+          `;
+
+        // 17. RFQ
+        case 'rfq':
+          return `
+            <div class="space-y-6 max-w-2xl">
+              <div>
+                <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Request a Quote / Bulk Order</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Get factory-direct pricing for commercial, municipal, and wholesale orders.</p>
+              </div>
+              <form onsubmit="submitRFQ(event)" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Full Name / Company</label>
+                    <input id="rfqName" type="text" required placeholder="e.g. Tariq Builders" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Phone / WhatsApp</label>
+                    <input type="text" required placeholder="0300-1234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                  </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Pipe Material</label>
+                    <select id="rfqMat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                      <option>PVC Pressure Pipes</option>
+                      <option>uPVC Sewerage Pipes</option>
+                      <option>HDPE PE100 Pipes</option>
+                      <option>PPRC Hot & Cold Pipes</option>
+                      <option>Steel / GI Pipes</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Quantity (Lengths / Coils)</label>
+                    <input id="rfqQty" type="number" min="10" value="200" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Delivery City &amp; Notes</label>
+                  <textarea rows="3" placeholder="Mention diameter sizes, pressure rating (PN), and delivery city..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-safety-500 hover:bg-safety-600 text-white font-bold text-sm transition shadow">Submit Bulk RFQ</button>
+              </form>
+              <div id="rfqSummary"></div>
+            </div>
+          `;
+
+        // 18. CAREERS
+        case 'careers':
+          return `
+            <div class="space-y-6">
+              <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Careers at IndusPipe</h1>
+              <div class="space-y-3">
+                ${[
+                  ['Polymer Extrusion Engineer', 'Lahore Plant • Full-Time', 'B.Sc Polymer / Mechanical Engineering with 2+ years experience.'],
+                  ['Quality Assurance Chemist', 'Lahore Lab • Full-Time', 'Hydrostatic testing, MFI analysis, and ISO documentation.'],
+                  ['Regional Sales Executive', 'Karachi / Islamabad • Full-Time', 'B2B dealer network expansion and project tendering.'],
+                  ['CNC & Die Maintenance Technician', 'Lahore Plant • Full-Time', 'Precision tooling and extrusion die calibration.'],
+                ].map(([role, loc, desc]) => `
+                  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <div class="text-base font-bold text-slate-900 dark:text-white">${role}</div>
+                      <div class="text-xs font-semibold text-brand-600 dark:text-blue-400 mt-0.5">${loc}</div>
+                      <p class="text-xs text-slate-500 mt-1">${desc}</p>
+                    </div>
+                    <button onclick="openApplyModal('${role}')" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0 transition">Quick Apply</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+
+        // 19. FAQ
+        case 'faq':
+          return `
+            <div class="space-y-6 max-w-3xl">
+              <div>
+                <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">FAQ &amp; Technical Support</h1>
+                <input type="text" oninput="filterFaqList(this.value)" placeholder="Filter questions..." class="mt-3 w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+              <div class="space-y-3">
+                ${FAQS.map(f => `
+                  <div class="faq-item bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                    <button onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm text-slate-900 dark:text-white">
+                      <span>${f.q}</span>
+                      <span class="acc-icon text-lg text-brand-600 dark:text-blue-400">+</span>
+                    </button>
+                    <div class="hidden px-5 pb-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800 pt-3">${f.a}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+
+        // 20. CONTACT US
+        case 'contact':
+          return `
+            <div class="space-y-6">
+              <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Contact Us</h1>
+              <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+                  <div>
+                    <div class="text-xs font-bold uppercase text-slate-400">Head Office &amp; Factory</div>
+                    <div class="font-semibold text-sm mt-1">Plot 14-B, Sundar Industrial Estate, Raiwind Road, Lahore, Pakistan</div>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold uppercase text-slate-400">Sales Hotline</div>
+                    <div class="font-mono font-semibold text-sm text-brand-600 dark:text-blue-400 mt-1">+92-42-35297700 / +92-300-8441234</div>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold uppercase text-slate-400">Email</div>
+                    <div class="font-semibold text-sm mt-1">sales@induspipe.pk</div>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold uppercase text-slate-400">Working Hours</div>
+                    <div class="text-sm text-slate-600 dark:text-slate-300 mt-1">Monday – Saturday: 9:00 AM – 6:00 PM PKT</div>
+                  </div>
+                </div>
+                <form onsubmit="event.preventDefault(); showToast('Message sent to IndusPipe support!');" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-3">
+                  <h3 class="font-bold text-slate-900 dark:text-white">Send a Quick Message</h3>
+                  <input type="text" required placeholder="Your Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                  <input type="email" required placeholder="Your Email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                  <textarea rows="4" required placeholder="How can we help you?" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none"></textarea>
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition">Send Message</button>
+                </form>
+              </div>
+            </div>
+          `;
+      }
+    }
+
+    // Initialize app
+    window.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('induspipe_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+      renderSidebar();
+      navigate('home');
+    });
+  </script>
+</body>
+</html>
